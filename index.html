@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="HOLOGEO — inteligência geoespacial híbrida para visualização de navios, satélites e controle de um projetor holográfico.">
+  <meta name="theme-color" content="#f7f9f8">
+  <title>HOLOGEO — Inteligência geoespacial &amp; projetor holográfico</title>
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <header class="site-header">
+    <div class="nav-container">
+      <a class="brand" href="#topo" aria-label="HOLOGEO — início">
+        <span class="brand-orbit" aria-hidden="true"><i></i></span>
+        <span>HOLOGEO</span>
+        <small>LAB / 01</small>
+      </a>
+      <nav aria-label="Navegação principal">
+        <ul>
+          <li><a href="#globo">Globo</a></li>
+          <li><a href="#contexto">Contexto</a></li>
+          <li><a href="#arquitetura">Arquitetura</a></li>
+          <li><a href="#projetor">Projetor</a></li>
+          <li><a href="#operacao">Operação</a></li>
+          <li><a href="#seguranca">Segurança</a></li>
+        </ul>
+      </nav>
+      <div class="header-status" title="Estado da API local">
+        <span class="status-dot" id="header-dot"></span>
+        <span id="connection-label">CONECTANDO</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero section-shell" id="topo">
+      <div class="hero-copy">
+        <span class="eyebrow">Laboratory of K // Geospatial intelligence</span>
+        <h1>Um globo holográfico.<br><span>Decisões em tempo real.</span></h1>
+        <p class="lead">O HOLOGEO combina telemetria costeira, ativos brasileiros e feeds globais S-AIS para transformar embarcações, órbitas e cobertura em uma visualização orbital controlada.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#globo">Explorar o globo <span aria-hidden="true">↗</span></a>
+          <a class="button button-secondary" href="#arquitetura">Ver a arquitetura</a>
+        </div>
+        <p class="microcopy"><span class="pulse-dot"></span> Demonstração executável com dados sintéticos e adaptadores mock.</p>
+      </div>
+      <figure class="hero-visual">
+        <img src="./assets/hero-projector.jpg" alt="Projetor holográfico central projetando um globo sobre uma mesa de operação" width="1500" height="844">
+        <figcaption>
+          <span><b>SISTEMA / 01</b> Projetor holográfico central</span>
+          <span class="fig-code">HG–GEO–001</span>
+        </figcaption>
+        <div class="hero-visual-overlay" aria-hidden="true">
+          <span class="overlay-cross">+</span>
+          <span>ORBITAL<br>VISUALIZAÇÃO</span>
+          <strong>30°</strong>
+        </div>
+      </figure>
+      <div class="metrics-strip" aria-label="Indicadores do sistema">
+        <div class="metric-item"><strong>15–30 <small>Hz</small></strong><span>Snapshots estáveis para o controlador</span></div>
+        <div class="metric-item"><strong>04</strong><span>Fontes híbridas normalizadas</span></div>
+        <div class="metric-item"><strong>01</strong><span>Marcador ativo por MMSI</span></div>
+        <div class="metric-item"><strong>&lt;1 <small>s</small></strong><span>Meta temporal para propagate SGP4</span></div>
+      </div>
+    </section>
+
+    <section class="dashboard-section section-shell" id="globo">
+      <div class="section-heading heading-with-action">
+        <div>
+          <span class="eyebrow">00 // Central de operações</span>
+          <h2>Visão orbital ao vivo</h2>
+          <p class="lead">Navegue pelas fontes, acompanhe a telemetria e teste a contingência do enlace.</p>
+        </div>
+        <span class="badge badge-warning" id="mode-badge">DADOS SINTÉTICOS</span>
+      </div>
+      <div class="dashboard-grid">
+        <div class="globe-card">
+          <div class="panel-toolbar">
+            <div><span class="panel-kicker">GLOBAL VIEW</span><strong>Camadas do globo</strong></div>
+            <div class="layer-toggles" aria-label="Camadas visíveis">
+              <label><input type="checkbox" id="layer-vessels" checked><span>Navios</span></label>
+              <label><input type="checkbox" id="layer-satellites" checked><span>Satélites</span></label>
+              <label><input type="checkbox" id="layer-footprints"><span>Footprints</span></label>
+              <label><input type="checkbox" id="layer-routes" checked><span>Rotas</span></label>
+            </div>
+          </div>
+          <div class="globe-wrap" id="globe-wrap">
+            <canvas id="globe" role="img" aria-label="Globo ortográfico interativo com navios e satélites simulados"></canvas>
+            <div class="globe-hud hud-top"><span id="globe-mode">ORTHO / AUTO</span><span id="globe-coordinates">LAT — LON —</span></div>
+            <div class="globe-hud hud-bottom"><span>ARRASTE PARA ROTACIONAR</span><span id="globe-count">— CONTATOS</span></div>
+            <div class="globe-loading" id="globe-loading">Initializando globo...</div>
+          </div>
+          <div class="globe-footer">
+            <div class="legend" aria-label="Legenda de fontes">
+              <span><i class="legend-dot source-coastal"></i>Costeira</span>
+              <span><i class="legend-dot source-br"></i>BR / SGDC</span>
+              <span><i class="legend-dot source-global"></i>S-AIS global</span>
+              <span><i class="legend-dot source-sat"></i>Satélite</span>
+            </div>
+            <button class="text-button" id="rotate-globe" type="button" aria-pressed="true">Pausar rotação</button>
+          </div>
+        </div>
+
+        <aside class="telemetry-panel" aria-label="Telemetria de embarcações">
+          <div class="telemetry-header">
+            <div><span class="panel-kicker">LIVE TELEMETRY</span><h3>Contatos ativos</h3></div>
+            <span class="count-badge" id="vessel-count">—</span>
+          </div>
+          <label class="search-field" for="vessel-search"><span aria-hidden="true">⌕</span><input id="vessel-search" type="search" placeholder="Buscar MMSI ou navio" autocomplete="off"></label>
+          <div class="source-filter" aria-label="Filtrar por fonte">
+            <button class="filter-button active" type="button" data-source="">Todas</button>
+            <button class="filter-button" type="button" data-source="COASTAL_SDR">Costeira</button>
+            <button class="filter-button" type="button" data-source="BR_SGDC">BR</button>
+            <button class="filter-button" type="button" data-source="GLOBAL_SAIS">S-AIS</button>
+          </div>
+          <div class="vessel-list" id="vessel-list"><p class="empty-state">Consultando telemetria...</p></div>
+          <div class="vessel-detail" id="vessel-detail">
+            <span class="panel-kicker">SELECIONE UM CONTATO</span>
+            <p>Selecione um navio para inspecionar fonte, latência e rota.</p>
+          </div>
+        </aside>
+      </div>
+      <div class="contingency-bar">
+        <div><span class="status-dot" id="link-dot"></span><strong id="link-status">Enlace nominal</strong><span id="link-description">Últimos dados mantidos localmente durante interrupções.</span></div>
+        <div class="contingency-actions">
+          <button class="button button-small button-secondary" id="simulate-link" type="button">Simular queda do enlace</button>
+          <button class="button button-small button-danger" id="emergency-stop" type="button">Teste de emergência</button>
+          <button class="button button-small button-secondary" id="reset-safety" type="button" hidden>Resetar intertravamento</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-shell content-section" id="contexto">
+      <span class="eyebrow">01 // Diagnóstico operacional</span>
+      <h2>Contexto e lacuna que o HOLOGEO endereça</h2>
+      <p class="lead">Monitorar o mundo exige combinar fontes que têm alcances, latências e missões diferentes. O projeto não presume que satélites brasileiros entreguem AIS global contínuo.</p>
+      <div class="grid-3">
+        <article class="card"><span class="card-index">A</span><h3> Lacuna AIS nacional</h3><p>Não existe hoje uma constelação brasileira dedicada exclusivamente a AIS global em tempo real. A camada mundial depende de feeds S-AIS globais ou receptores costeiros.</p></article>
+        <article class="card"><span class="card-index">B</span><h3>Fontes fragmentadas</h3><p>Estações costeiras, boias PCD, imagens de observação da Terra e satélites S-AIS geram dados com formatos, precisões e janelas de atualização distintas.</p></article>
+        <article class="card"><span class="card-index">C</span><h3>Decisão sem duplicidade</h3><p>O merge precisa escolher uma única posição ativa por navio, preservando o histórico e evitando marcadores duplicados no holograma.</p></article>
+      </div>
+      <div class="callout"><strong>Princípio de projeto</strong><p>Separar <b>backhaul/validação nacional</b> de <b>S-AIS global</b> desde a ingestão. Cada marcador carrega origem, confiança e latência — não apenas uma coordenada.</p></div>
+    </section>
+
+    <section class="section-shell content-section" id="arquitetura">
+      <span class="eyebrow">02 // Arquitetura de solução</span>
+      <h2>Da telemetria ao holograma, com rastreabilidade de ponta a ponta</h2>
+      <p class="lead">Adaptadores independentes alimentam normalização, merge geoespacial, propagate orbital e um edge determinístico para o projetor.</p>
+      <div class="architecture-flow" aria-label="Fluxo da arquitetura HOLOGEO">
+        <div class="flow-group"><span class="flow-label">ORIGENS</span><div class="flow-node">Costeira / SDR<small>VHF AIS</small></div><div class="flow-node">SGDC / INPE<small>Backhaul + PCD</small></div><div class="flow-node">Global S-AIS<small>Feeds orbitais</small></div></div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div class="flow-group"><span class="flow-label">PROCESSAMENTO</span><div class="flow-node featured">Ingestão &amp; merge<small>Validação · deduplicação</small></div><div class="flow-node">SGP4 + footprints<small>TLE · janelas de passagem</small></div></div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div class="flow-group"><span class="flow-label">SAÍDA</span><div class="flow-node featured">Globo mundial<small>Camadas + alertas</small></div><div class="flow-node">MCU / motores<small>Snapshot 15–30 Hz</small></div></div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Camada</th><th>Ativos / tecnologias</th><th>Função no HOLOGEO</th><th>Limite explícito</th></tr></thead>
+          <tbody>
+            <tr><td><strong>BR_SGDC</strong></td><td>SGDC-1, banda X/Ka, VPN soberana</td><td>Backhaul de estações costeiras e sincronismo</td><td>Cobertura nacional e Águas Jurisdicionais; não AIS global</td></tr>
+            <tr><td><strong>INPE_CBERS</strong></td><td>SCD-1/2, CBERS-4/4A, Amazônia-1</td><td>PCDs, boias e validação óptica regional</td><td>Imagens e passagens, não atualização segundo a segundo</td></tr>
+            <tr><td><strong>GLOBAL_SAIS</strong></td><td>Feeds S-AIS de provedores globais</td><td>Visão marítima mundial e TLEs de satélites S-AIS</td><td>Depende de provedor, enlace e cobertura orbital</td></tr>
+            <tr><td><strong>COASTAL_SDR</strong></td><td>Receptor VHF 161,975/162,025 MHz</td><td>Detecção local de alta prioridade</td><td>Alcance limitado pelo horizonte e antena</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="wide-figure">
+        <img src="./assets/control-wiring.jpg" alt="Diagrama técnico das conexões entre SBC, MCU, GNSS, drivers e anel coletor do HOLOGEO" width="1500" height="844" loading="lazy">
+        <figcaption><span><b>REFERÊNCIA / 02</b> Motorização, ótica e conexões de controle polarizado</span><span class="fig-code">LAYOUT / SBC → MCU → LOAD</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="section-shell content-section" id="projetor">
+      <span class="eyebrow">03 // Hardware &amp; optical train</span>
+      <h2>O projetor como um sistema de controle, não apenas uma cena 3D</h2>
+      <p class="lead">A visualização depende de um trem óptico, de eixos estáveis e de uma interface embarcada que mantém homing e intertravamento mesmo sob atraso de rede.</p>
+
+      <article class="product-block">
+        <div class="product-header"><div><span class="badge">ÓTICA / 532 NM</span><h3>Óptica e polarização</h3></div><span class="product-code">HG–OPT–01</span></div>
+        <div class="visual-pair">
+          <figure><img src="./assets/optical-bench.jpg" alt="Componentes ópticos do HOLOGEO: cúpula, diodos laser, modulador, prisma e rolamentos" width="1500" height="844" loading="lazy"><figcaption>Vista técnica de identificação dos componentes ópticos.</figcaption></figure>
+          <div class="product-copy"><p>Cúpula de borossilicato, cubo divisor de feixe, diodos laser 532 nm, modulador eletro-óptico, prisma poligonal e anel coletor óptico.</p><ul class="callout-list"><li><strong>[01]</strong>Cúpula de difração</li><li><strong>[02]</strong>Divisor polarizador PBS</li><li><strong>[03]</strong>Modulador EOM</li><li><strong>[04]</strong>Prisma rotativo</li><li><strong>[05]</strong>Slip ring Óptico</li><li><strong>[06]</strong>Lentes colimadoras</li></ul></div>
+        </div>
+      </article>
+
+      <article class="product-block">
+        <div class="product-header"><div><span class="badge">MOTION / 360°</span><h3>Transmissão e rotação</h3></div><span class="product-code">HG–MOC–02</span></div>
+        <div class="visual-pair reverse-on-desktop">
+          <div class="product-copy"><p>Eixo central, coroa dentada interna, engrenagens planetárias, gimbal óptico e encoder de 2048 PPR para fechar o laço de posição.</p><ul class="callout-list"><li><strong>[01]</strong>Eixo de transmissão</li><li><strong>[02]</strong>Coroa interna</li><li><strong>[03]</strong>Engrenagens planetárias</li><li><strong>[04]</strong>Encoder óptico</li><li><strong>[05]</strong>Rolamentos de precisão</li><li><strong>[06]</strong>Gimbal Óptico</li></ul></div>
+          <figure><img src="./assets/rotation-components.jpg" alt="Componentes de transmissão e rotação: eixo, coroa, engrenagens, gimbal e encoder óptico" width="1500" height="844" loading="lazy"><figcaption>Componentes separados do subsistema de rotação.</figcaption></figure>
+        </div>
+      </article>
+
+      <article class="product-block">
+        <div class="product-header"><div><span class="badge">MECHANICAL / Z-AXIS</span><h3>Estrutura e movimentação</h3></div><span class="product-code">HG–MEC–03</span></div>
+        <figure class="wide-figure"><img src="./assets/mechanical-bom.jpg" alt="Vista explodida dos componentes mecânicos do eixo Z, guias, motores e suportes" width="1500" height="844" loading="lazy"><figcaption>Lista de materiais da montagem de elevação e base.</figcaption></figure>
+      </article>
+
+      <article class="product-block">
+        <div class="product-header"><div><span class="badge">EMBEDDED / TEMPO REAL</span><h3>Controle embarcado e segurança</h3></div><span class="product-code">HG–CTL–04</span></div>
+        <div class="visual-pair">
+          <figure><img src="./assets/polarized-control.jpg" alt="Corte do projetor holográfico com controle polarizado, motores, sensores e diagrama de conexões" width="1500" height="844" loading="lazy"><figcaption>Camada de controle polarizado e diagrama de conexões.</figcaption></figure>
+          <div class="product-copy"><p>SBC industrial Linux, MCU STM32H7/ESP32-S3, CAN/RS-485 isolado, drivers de potência, GNSS/PPS, fontes DC-DC separando lógica e potência.</p><ul class="callout-list"><li><strong>[01]</strong>SBC de geoprocessamento</li><li><strong>[02]</strong>MCU FreeRTOS</li><li><strong>[03]</strong>Encoder e homing</li><li><strong>[04]</strong>Interlock de laser</li><li><strong>[05]</strong>GNSS/PPS UTC</li><li><strong>[06]</strong>Isolamento elétrico</li></ul></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section-shell content-section" id="operacao">
+      <span class="eyebrow">04 // Engenharia de processo</span>
+      <h2>Milhares de pacotes no backend. Um snapshot estável no motor.</h2>
+      <p class="lead">O geoprocessamento opera em paralelo; o controlador recebe apenas quadros leves, fixos e determinísticos, isolado de picos de rede.</p>
+      <div class="ops-grid">
+        <article class="ops-card"><span class="ops-number">01</span><h3>Normalizar</h3><p>MMSI, latitude, longitude, timestamp UTC, SOG, COG, heading, fonte, confiança e latência são validados antes da fila.</p><code>mmsi · lat · lon · source</code></article>
+        <article class="ops-card"><span class="ops-number">02</span><h3>Fazer merge</h3><p>Menor latência, maior precisão e prioridade para fontes terrestres/localistas em empates. Um único marcador ativo por MMSI.</p><code>PostGIS · TimescaleDB</code></article>
+        <article class="ops-card"><span class="ops-number">03</span><h3>Propagar</h3><p>TLEs LEO passam pelo SGP4 para posição, footprint e janela de passagem. GEO mock é identificado separadamente.</p><code>SGP4 · footprints · passes</code></article>
+        <article class="ops-card"><span class="ops-number">04</span><h3>Projetar</h3><p>O ticker local gera 20 Hz por padrão. Se o enlace cair, mantém último estado e marca DEGRADED sem trepidação.</p><code>15–30 Hz · CRC32 · homing</code></article>
+      </div>
+      <div class="code-and-spec">
+        <div><span class="panel-kicker">MSG NORMALIZADA / EXEMPLO</span><pre><code>{
+  "mmsi": "710000001",
+  "latitude": -23.9608,
+  "longitude": -46.3336,
+  "timestamp_utc": "2026-12-26T17:00:00Z",
+  "source": "COASTAL_SDR",
+  "confidence": 0.96,
+  "latency_ms": 28,
+  "simulated": true
+}</code></pre></div>
+        <div class="spec-list"><div><span>Snapshot padrão</span><strong>20 Hz</strong></div><div><span>Faixa alvo</span><strong>15–30 Hz</strong></div><div><span>Estado sob falha</span><strong>DEGRADED</strong></div><div><span>Integração edge</span><strong>CAN / RS-485</strong></div></div>
+      </div>
+    </section>
+
+    <section class="section-shell content-section" id="fontes">
+      <span class="eyebrow">05 // Fonte &amp; confiança</span>
+      <h2>Cada camada diz de onde veio o dado</h2>
+      <p class="lead">A interface nunca apresenta uma fonte nacional como se fosse cobertura global. Filtros e detalhes expondo a origem de cada contato.</p>
+      <div class="table-wrapper"><table><thead><tr><th>Fonte</th><th>Melhor uso</th><th>Cobertura típica</th><th>Prioridade no merge</th></tr></thead><tbody>
+        <tr><td><span class="source-label source-coastal">COASTAL_SDR</span></td><td>Validação próxima da costa</td><td>Horizonte VHF local</td><td>Alta quando latência e precisão são equivalentes</td></tr>
+        <tr><td><span class="source-label source-br">BR_SGDC</span></td><td>Backhaul soberano e estações remotas</td><td>Brasil e Águas Jurisdicionais</td><td>Alta para telemetria nacional</td></tr>
+        <tr><td><span class="source-label source-inpe">INPE_CBERS</span></td><td>Contexto ambiental e validação óptica</td><td>Passagens e áreas monitoradas</td><td>Contexto, não substitui AIS contínuo</td></tr>
+        <tr><td><span class="source-label source-global">GLOBAL_SAIS</span></td><td>Visibilidade marítima mundial</td><td>Depende do feed S-AIS</td><td>Complementa fontes locais</td></tr>
+      </tbody></table></div>
+      <div class="callout callout-warning"><strong>Limitação operacional</strong><p>Os TLEs e contatos desta demonstração são sintéticos. Para operação real, substitua os mocks por TLEs autenticados, contratos de provedores e validações de segurança.</p></div>
+    </section>
+
+    <section class="section-shell content-section" id="seguranca">
+      <span class="eyebrow">06 // Segurança &amp; operação</span>
+      <h2>O laser só é habilitado quando o sistema está seguro</h2>
+      <p class="lead">Homing, sensores de cúpula, monitoramento de rotação, chave de emergência e isolamento elétrico formam uma camada independente do software de visualização.</p>
+      <div class="grid-4">
+        <article class="card"><span class="card-index">01</span><h3>Intertravamento</h3><p>Cúpula aberta ou falha de rotação cortam a alimentação dos lasers em hardware.</p></article>
+        <article class="card"><span class="card-index">02</span><h3>Homing determinístico</h3><p>Sensores ópticos/Hall definem o zero absoluto dos eixos antes da operação.</p></article>
+        <article class="card"><span class="card-index">03</span><h3>Isolamento</h3><p>CAN/RS-485 isolado e fontes DC-DC separando lógica sensível de potência.</p></article>
+        <article class="card"><span class="card-index">04</span><h3>Tempo UTC</h3><p>GNSS/PPS fornece referência de microssegundos para sincronismo orbital.</p></article>
+      </div>
+      <div class="safety-panel"><div><span class="panel-kicker">SAFETY CIRCUIT / MOCK</span><h3 id="safety-title">Circuito seguro</h3><p id="safety-description">Cúpula fechada, rotação válida, homing concluído e emergência liberada.</p></div><div class="safety-state"><span class="status-dot" id="safety-dot"></span><strong id="safety-status">INTERLOCK OK</strong><span id="laser-status">LASER DESABILITADO NO MOCK</span></div></div>
+    </section>
+
+    <section class="section-shell solution-section" id="solucao">
+      <div><span class="eyebrow">07 // Solução executável</span><h2>Do dado bruto ao controle holográfico.</h2><p class="lead">Explore a API, os contratos de MCU e a arquitetura completa no repositório.</p></div>
+      <div class="solution-actions"><a class="button button-primary" href="#globo">Abrir central de operações</a><a class="button button-secondary" href="https://github.com/kauecodify/HOLOGEO" target="_blank" rel="noopener">Ver repositório ↗</a></div>
+    </section>
+  </main>
+
+  <footer><div><a class="brand footer-brand" href="#topo"><span class="brand-orbit" aria-hidden="true"><i></i></span><span>HOLOGEO</span></a><p>Inteligência geoespacial híbrida · Projetor holográfico · Demonstração com dados sintéticos</p></div><span>LABORATORYOFK / 2026</span></footer>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>

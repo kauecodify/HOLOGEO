@@ -1,5 +1,129 @@
 # HOLOGEO
 
+HOLOGEO é uma demonstração executável de inteligência geoespacial híbrida e controle de um projetor holográfico. O repositório combina uma API Go, ingestão e merge simulados, propagação SGP4 para TLEs LEO, snapshots MCU a 20 Hz e um frontend estático com globo interativo.
+
+> **Modo mock:** não há credenciais reais SGDC, INPE ou S-AIS configuradas. Navios, TLEs e posições são sintéticos e identificados como `[SIM]`/`[MOCK]`. Não existe constelação brasileira dedicada exclusivamente a AIS global em tempo real.
+
+## Início rápido
+
+### Frontend + API local
+
+Requisitos: Go 1.23 ou superior.
+
+```bash
+cd backend
+go test ./...
+go run ./cmd/hologeo
+```
+
+Abra [http://127.0.0.1:8080](http://127.0.0.1:8080). O backend serve o `index.html` e os assets. Para abrir o arquivo diretamente no navegador, use `index.html`; o fallback sintético permite navegar sem API e a API local pode ser iniciada separadamente.
+
+### Docker Compose
+
+```bash
+docker compose up --build
+```
+
+- Frontend: [http://127.0.0.1:8081](http://127.0.0.1:8081)
+- API: [http://127.0.0.1:8080](http://127.0.0.1:8080)
+- O Nginx faz proxy Same-Origin para API, SSE e WebSocket.
+- PostGIS/TimescaleDB, backend, Nginx, NATS e Redis são iniciados; as portas do host são limitadas a loopback.
+- O store PostgreSQL é ativado pelo `DATABASE_URL` do Compose. Sem essa variável, a API usa store em memória.
+
+Encerrar com `docker compose down`. Os dados do banco ficam no volume `db_data`.
+
+## Frontend
+
+O arquivo raiz `index.html` segue uma página técnica em seções numeradas: contexto, arquitetura, hardware, operação, fontes e segurança. Inclui:
+
+- globo ortográfico em Canvas com rotas, satélites, footprints e filtros;
+- lista de contatos, busca, detalhe de MMSI/fonte/latência e histórico via API;
+- imagens locais em `assets/`, sem dependência de CDN;
+- simulação de queda do enlace e teste de emergência;
+- fallback sintético quando a API não está disponível.
+
+Não é necessário instalar npm ou compilar o frontend. `assets/styles.css` e `assets/app.js` são os únicos assets de código da página.
+
+## API
+
+| Método | Endpoint | Função |
+| --- | --- | --- |
+| GET | `/api/health` | Healthcheck e indicação de mock |
+| GET | `/api/meta` | Fontes, papéis e limitações |
+| GET | `/api/vessels` | Contatos ativos; aceita `source` e `q` |
+| GET | `/api/vessels/{mmsi}/history` | Histórico contínuo de um MMSI |
+| POST | `/api/ingest` | Normaliza e valida uma mensagem JSON AIS |
+| GET | `/api/satellites` | Posições, footprints e passagens em cache |
+| GET | `/api/snapshot` | Snapshot completo mais recente |
+| GET | `/api/mcu/snapshot` | Quadro MCU e CRC32 |
+| GET | `/api/events` | Stream SSE de snapshots |
+| GET | `/ws` | WebSocket de snapshots |
+| POST | `/api/simulation/link` | Alterna `{ "down": true/false }` |
+| POST | `/api/safety/emergency-stop` | Aciona intertravamento mock |
+| POST | `/api/safety/reset` | Reset seguro do intertravamento |
+| GET | `/api/metrics` | Métricas básicas de operação |
+
+Exemplo de mensagem aceita:
+
+```json
+{
+  "mmsi": "710000001",
+  "latitude": -23.9608,
+  "longitude": -46.3336,
+  "timestamp_utc": "2026-12-26T17:00:00Z",
+  "source": "COASTAL_SDR",
+  "confidence": 0.96,
+  "latency_ms": 28,
+  "simulated": true
+}
+```
+
+O timestamp deve estar dentro de cinco minutos do servidor, com tolerância de 30 segundos para mensagens futuras. MMSI deve ter nove dígitos e coordenadas devem ser válidas.
+
+## Estrutura
+
+```text
+index.html                  página principal
+assets/                     CSS, JavaScript e imagens locais
+backend/cmd/hologeo/        inicialização e encerramento graceful
+backend/internal/ingest/    normalização e validação
+backend/internal/store/     store em memória e PostgreSQL/PostGIS
+backend/internal/orbit/     SGP4, footprints e passagens
+backend/internal/simulator/ feeds AIS/S-AIS e TLEs sintéticos
+backend/internal/server/    REST, SSE, WebSocket, snapshots e segurança
+db/migrations/              PostGIS + TimescaleDB + modelo de dados
+firmware/MCU_CONTRACT.md    contrato binário SBC ↔ MCU
+docs/SECURITY_OPERATIONS.md operação, segurança e limitações
+Dockerfile                  imagem do backend + frontend
+docker-compose.yml          ambiente local completo
+```
+
+## Verificação
+
+```bash
+cd backend
+go test ./...
+go vet ./...
+cd ..
+node --check assets/app.js
+docker compose config
+```
+
+Os testes cobrem validação de mensagens, deduplicação com histórico, propagate LEO/GEO mock, unicidade de MMSI, queda de enlace e intertravamento.
+
+## Limites atuais e próximos adaptadores
+
+- Os adaptadores reais SGDC/VPN, INPE, provedores S-AIS e receptor SDR são pontos de extensão; o executável atual usa mocks.
+- O propagador LEO usa `github.com/akhenakh/sgp4`. A biblioteca não implementa SDP4 para órbitas profundas; SGDC-1 GEO é uma posição geoestacionária sintética separada.
+- O contrato MCU está documentado, mas não há firmware validado para acionamento de laser. O laser fica desabilitado no mock.
+- Antes de operação real, validar TLEs autenticados, precisão temporal contra referência SGP4/SDP4, segurança cibernética, isolamento elétrico e intertravamento em bancada.
+
+Consulte [docs/SECURITY_OPERATIONS.md](docs/SECURITY_OPERATIONS.md) e [firmware/MCU_CONTRACT.md](firmware/MCU_CONTRACT.md).
+
+---
+
+## Arquitetura de referência
+
 <img width="2688" height="1512" alt="Gemini_Generated_Image (26)" src="https://github.com/user-attachments/assets/5e023234-8384-4d36-a55a-d7795de4e7e1" />
 
 Para integrar o **controle da camada via satélites brasileiros** ao sistema **HOLOGEO** com foco em **visualização mundial**, é necessário separar o que os satélites brasileiros efetivamente cobrem (telecomunicações, observação da Terra e coleta de dados ambientais) do que é necessário para o rastreamento marítimo global (AIS satelital).
@@ -89,8 +213,6 @@ Para conectar o **projeto mecânico e óptico do projetor holográfico (HOLOGEO)
 ### 8. Cabeamento, Proteção e Integração Física
 * **Chicotes blindados com malha de aterramento e conectores travantes (JST-GH / GX12 / M12):** Evitam mau contato por vibração mecânica na base do projetor.
 * **Sensores de Fim de Curso Ópticos / Hall (*Homing*):** Definem o ponto zero absoluto da rotação (meridiano de referência) e do curso vertical (eixo Z) sempre que o equipamento é ligado.
-* **Relé de Intertravamento de Segurança (Interlock) e Chave de Emergência:** Corta imediatamente a alimentação dos diodos laser caso a cúpula óptica seja aberta ou ocorra falha de rotação do prisma[cite: 21, 30, 33].
+* **Relé de Intertravamento de Segurança (Interlock) e Chave de Emergência:** Corta imediatamente a alimentação dos diodos laser caso a cúpula óptica seja aberta ou ocorra falha de rotação do prisma.
 
 ---
-
-Ⓡ
